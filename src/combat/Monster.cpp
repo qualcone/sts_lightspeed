@@ -278,6 +278,9 @@ void Monster::heal(int amount) {
 
 void Monster::addBlock(int amount) {
     block += amount;
+    if (block > 999) { // AbstractCreature.addBlock caps block at 999
+        block = 999;
+    }
 }
 
 namespace {

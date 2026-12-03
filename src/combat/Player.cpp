@@ -148,6 +148,9 @@ void Player::gainBlock(BattleContext &bc, int amount) {
     }
 
     block += amount;
+    if (block > 999) { // AbstractCreature.addBlock caps block at 999 (from wpm216/sts_lightspeed)
+        block = 999;
+    }
 
     if (hasStatus<PS::JUGGERNAUT>()) {
         bc.addToBot(Actions::DamageRandomEnemy(getStatus<PS::JUGGERNAUT>()));
