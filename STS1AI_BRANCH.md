@@ -27,6 +27,7 @@
 - **铁甲战士与观者**：完整支持战斗、地图、奖励、商店、事件与第四幕心脏，包括观者姿态、真言、预言、保留、冥想、全知、外来影响与许愿。
 - **公开信息规则**：翻牌配对（Match and Keep）仅使用已翻开信息自动结算；抽牌堆顺序对策略隐藏，仅保留公开已知牌堆顶（头槌 / 战吼 / 预言 / 冰冻之眼）。
 - **安全动作掩码**：Boss 战、被包围战与单场练习战屏蔽烟雾弹；药水栏满或持有添水（Sozu）时不提供药水奖励。
+- **多张自选（`GAMBLE` / `EXHAUST_MANY`）说明**：上游 `search::Action::enumerateCardSelectActions` 对赌博筹码 / 赌徒酿 / 纯洁仅枚举“选 0 张”（`MULTI_CARD_SELECT, 0`），而底层 `BattleContext::chooseGambleCards` / `chooseExhaustCards` 已完整支持任意位掩码；`sts1-ai` 绑定层通过逐张勾选 + 确认（`multi_pick`）调用该接口，避免枚举 `2^10` 组合动作。
 
 ### 协议与署名
 
@@ -57,6 +58,7 @@ Checked against `Ethan`, `wpm216`, `jdc5549`, `merrygreek`, `luojiesi`, `langsfa
 - **Ironclad & Watcher**: Full combat, map, reward, shop, event, and Act 4 Heart support, including Watcher stances, Mantra, Scry, Retain, Meditate, Omniscience, Foreign Influence, and Wish.
 - **Public-information rules**: Match and Keep auto-resolves using only revealed cards; draw-pile order stays hidden except publicly known top cards (Headbutt / Warcry / Scry / Frozen Eye).
 - **Safe action masking**: Smoke Bomb masked in boss fights, Surrounded fights, and single-fight practice; reward potions masked when the potion belt is full or Sozu is held.
+- **Multi-card selection (`GAMBLE` / `EXHAUST_MANY`) note**: Upstream `search::Action::enumerateCardSelectActions` only enumerates "pick none" (`MULTI_CARD_SELECT, 0`) for Gambling Chip / Gambler's Brew / Purity, while `BattleContext::chooseGambleCards` / `chooseExhaustCards` already execute arbitrary bitmasks; `sts1-ai`'s binding decomposes selection into sequential toggle + confirm steps (`multi_pick`) instead of enumerating `2^10` subsets.
 
 ### License & Credits
 
