@@ -391,10 +391,11 @@ void executeRewardsAction(GameContext &gc, const search::GameAction a) {
 
         case search::GameAction::RewardsActionType::RELIC:
             gc.obtainRelic(r.relics[a.getIdx1()]);
-            r.removeRelicReward(a.getIdx1());
-            if (a.getIdx1() == r.relicCount-1) {
+            // Sapphire is bound to the last relic BEFORE the array is compacted.
+            if (r.sapphireKey && a.getIdx1() == r.relicCount - 1) {
                 r.sapphireKey = false;
             }
+            r.removeRelicReward(a.getIdx1());
             break;
 
         case search::GameAction::RewardsActionType::SKIP:
