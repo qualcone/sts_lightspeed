@@ -15,12 +15,14 @@
 | **高还原度基线** | 继承 `latioswang` 分支的 **219 项实机校验修复**（在真游戏 1,765 局 / 754,533 步全进阶 0–20 回放中逐状态零差异比对验证：铁甲 422 局、静默 248 局、故障 249 局、观者 248 局），修补了原版大量遗物、事件、AI 随机数与结算顺序问题。 |
 | **全角色支持** | 完整支持 **铁甲战士、静默猎手、故障机器人、观者** 四角色（含观者姿态、真言、预言、保留、冥想、全知、外来影响、许愿等全部机制）以及 A20 三幕双 Boss 与第四幕矛盾/心脏。 |
 | **高性能** | 紧凑动作队列、扁平状态表、内联牌堆、单趟合法性扫描与 LTO，相比原版提速 **1.62x–1.95x**；配合 `sts1-ai` 异步多进程训练可在单卡达到 **8,000–13,000 步/秒**。 |
-| **超大规模实战压测** | 已在 `sts1-ai` 纯 RL 训练中完成累计 **50 亿+ 步、数千万局**（铁甲战士 v9/v10 及观者，覆盖 A0–A20H 完整局、残局续打与单场练习）高压运行验证，运行错误率 `0.0000`。 |
+| **超大规模实战压测** | 已在 `sts1-ai` 纯 RL 训练中完成累计 **100 亿+ 步、数千万局**（铁甲战士 v9/v10 及观者，覆盖 A0–A20H 完整局、残局续打与单场练习）高压运行验证，运行错误率 `0.0000`。 |
 
 ### `sts1ai` 分支改动与深度适配
 
 #### 1. 模拟器核心改动（本仓库）
 - **999 格挡上限（`e756825`）**：在 `Player::gainBlock`、`Monster::addBlock`、`MonsterGainBlock` 补齐 999 格挡封顶，对齐原版 `AbstractCreature.addBlock`。
+- **蓝宝石钥匙清理顺序修复（`17d662c`）**：在 `GameAction.cpp` 中压缩遗物奖励数组前先判定并清除 `sapphireKey`，修复拿取绑定蓝宝石钥匙的遗物后钥匙残留的问题。
+- **快照拷贝回调安全修复（`GameContext.cpp`）**：将切幕与设计师事件中的 `regainControlAction` 改为无捕获 lambda（`[]` 访问参数 `gc.act` / `gc.miscRng`），消除 `GameContext` 拷贝后 `[=]` 隐式捕获 `this` 导致的悬空指针风险。
 - **社区分支全面核对**：逐一比对 `Ethan`、`wpm216`、`jdc5549`、`merrygreek`、`luojiesi`、`langsfang`、`BoxedCoffee`、`rtsun1`、`Sunsh1neY` PR 及 issue #8，确认全部铁甲玩法修复已包含在 `1b3b779` 基线中，并明确记录刻意排除项（详见 [STS1AI_BRANCH.md](STS1AI_BRANCH.md)）。
 - **构建与工程化**：适配 CMake 4、Windows MSVC / Linux GCC 双平台编译、LTO 优化与双语文档。
 
@@ -74,12 +76,14 @@ A standalone maintained fork of the fast, high-fidelity C++ Slay the Spire simul
 | **Real-game verified baseline** | Inherits **219 fixes** verified against 1,765 real-game runs (754,533 moves across ascensions 0–20) with full state comparison after every move (Ironclad 422, Silent 248, Defect 249, Watcher 248 zero-diff runs). |
 | **All four characters** | Supports Ironclad, Silent, Defect, and Watcher (including stances, Mantra, Scry, Retain, Meditate, Omniscience, Foreign Influence, and Wish), plus A20 Act 3 double-boss and Act 4 Shield & Spear / Corrupt Heart. |
 | **Speed** | Compact action queue, flat player status tables, inline card piles, single-pass legality masks, and LTO (**1.62x–1.95x** upstream on tree search benchmarks; **8k–13k env steps/s** in `sts1-ai` single-GPU RL training). |
-| **RL-scale battle testing** | Battle-tested across **5B+ RL training steps and tens of millions of games** (Ironclad v9/v10 & Watcher across A0–A20H full runs, rest-of-run practice, and single-fight practice) with `0.0000` simulator error rate. |
+| **RL-scale battle testing** | Battle-tested across **10B+ RL training steps and tens of millions of games** (Ironclad v9/v10 & Watcher across A0–A20H full runs, rest-of-run practice, and single-fight practice) with `0.0000` simulator error rate. |
 
 ### `sts1ai` Fork Additions & RL Integration
 
 #### 1. Core Simulator Changes (this repo)
 - **999 Block Cap (`e756825`)**: Caps player and monster block at 999 in `Player::gainBlock`, `Monster::addBlock`, and `MonsterGainBlock`, matching `AbstractCreature.addBlock` in the real game.
+- **Sapphire Key Compaction Fix (`17d662c`)**: Checks and clears `sapphireKey` before compacting the relic rewards array in `GameAction.cpp`.
+- **Copy-Safe `regainControlAction` Callbacks (`GameContext.cpp`)**: Replaces `[=]` lambdas capturing `this` with captureless `[]` lambdas reading `gc.act` / `gc.miscRng`, preventing dangling-`this` UB when copying `GameContext` snapshots.
 - **Community Fork Audit**: Audited against `Ethan`, `wpm216`, `jdc5549`, `merrygreek`, `luojiesi`, `langsfang`, `BoxedCoffee`, `rtsun1`, `Sunsh1neY` PRs, and issue #8; all Ironclad gameplay fixes are confirmed present in `1b3b779` (see [STS1AI_BRANCH.md](STS1AI_BRANCH.md)).
 - **Build & Tooling**: CMake 4 compatibility, cross-platform Windows MSVC / Linux GCC builds with LTO, and bilingual documentation.
 

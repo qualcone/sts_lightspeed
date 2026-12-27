@@ -1083,8 +1083,8 @@ void GameContext::enterBossTreasureRoom() {
         info.bossRelics[i] = returnRandomRelic(RelicTier::BOSS);
     }
 
-    regainControlAction = [=](GameContext &gc) {
-        gc.transitionToAct(act+1);
+    regainControlAction = [](GameContext &gc) {
+        gc.transitionToAct(gc.act + 1);
     };
 }
 
@@ -2819,8 +2819,8 @@ void GameContext::chooseEventOption(int idx) {
 
                 case 4:
                     loseGold(unfavorable ? 110 : 90);
-                    regainControlAction = [=](GameContext &gc) {
-                        gc.deck.upgradeRandomCards(miscRng, 1);
+                    regainControlAction = [](GameContext &gc) {
+                        gc.deck.upgradeRandomCards(gc.miscRng, 1);
                         returnToMapAction(gc);
                     };
                     openCardSelectScreen(CardSelectScreenType::REMOVE, 1);
